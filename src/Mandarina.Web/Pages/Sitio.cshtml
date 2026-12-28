@@ -1,0 +1,23 @@
+@page "/s/{slug}"
+@model SitioModel
+@inject PageNonce Nonce
+@{ Layout = null; }
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@Model.View.Content.Name</title>
+    <meta name="description" content="@Model.Description">
+    <meta property="og:title" content="@Model.View.Content.Name">
+    <meta property="og:description" content="@Model.Description">
+    @if (Model.ShareImage is not null) { <meta property="og:image" content="@Model.ShareImage"> }
+    <link rel="icon" href="@(Model.Icon)">
+    <link rel="stylesheet" href="~/css/fonts.css">
+    <link rel="stylesheet" href="~/css/site.css">
+    <style nonce="@Nonce.Value">@Html.Raw(Model.View.ColorsCss)</style>
+</head>
+<body>
+    <main><partial name="_Site" model="Model.View" /></main>
+</body>
+</html>

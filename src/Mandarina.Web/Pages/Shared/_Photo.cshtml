@@ -1,0 +1,19 @@
+@model (Photo? Photo, string Path, SiteView View, bool First)
+@if (Model.Photo is { } photo)
+{
+    <figure>
+        <img src="/foto/@photo.Id" width="@photo.Width" height="@photo.Height" alt="@photo.Alt" loading="@(Model.First ? "eager" : "lazy")">
+        @if (Model.View.Editing)
+        {
+            <figcaption>
+                <span @Model.View.Edit(Model.Path + "/alt", "Qué se ve en la foto")>@photo.Alt</span>
+                <button type="button" data-do="photo" data-path="@Model.Path">Cambiar</button>
+                <button type="button" data-do="remove" data-path="@Model.Path">Quitar</button>
+            </figcaption>
+        }
+    </figure>
+}
+else if (Model.View.Editing)
+{
+    <button type="button" class="photo-slot" data-do="photo" data-path="@Model.Path">Poner una foto</button>
+}

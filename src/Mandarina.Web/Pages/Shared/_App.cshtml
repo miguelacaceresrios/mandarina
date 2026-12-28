@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"]</title>
+    @if (ViewData["Public"] is null)
+    {
+        <meta name="robots" content="noindex">
+    }
+    else
+    {
+        <meta name="description" content="Páginas web para negocios que el dueño cambia solo: textos, fotos, precios y horarios.">
+    }
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/css/fonts.css">
+    <link rel="stylesheet" href="~/css/app.css">
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <header class="bar">
+        <a class="brand" href="/"><img src="~/favicon.svg" alt="" width="28" height="28">Mandarina</a>
+        <nav>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a href="/panel">Mis sitios</a>
+                <form method="post" action="/salir"><button class="link">Salir</button></form>
+            }
+            else
+            {
+                <a href="/entrar">Entrar</a>
+            }
+        </nav>
+    </header>
+    <main>@RenderBody()</main>
+</body>
+</html>

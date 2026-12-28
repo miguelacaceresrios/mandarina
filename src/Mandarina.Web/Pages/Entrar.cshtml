@@ -1,0 +1,12 @@
+@page "/entrar"
+@model EntrarModel
+@{ ViewData["Title"] = "Entrar a Mandarina"; }
+<form method="post" class="card">
+    <h1>Entrar</h1>
+    <div asp-validation-summary="ModelOnly" class="error" role="alert"></div>
+    <label class="field">Correo <input asp-for="Email" type="email" autocomplete="username" required autofocus></label>
+    <span asp-validation-for="Email" class="error"></span>
+    <label class="field">Contraseña <input asp-for="Password" type="password" autocomplete="current-password" required></label>
+    <span asp-validation-for="Password" class="error"></span>
+    <button class="main">Entrar</button>
+</form>

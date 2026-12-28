@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mandarina.Core/Mandarina.Core.csproj" />
+    <Project Path="src/Mandarina.Web/Mandarina.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mandarina.Core.Tests/Mandarina.Core.Tests.csproj" />
+    <Project Path="tests/Mandarina.IntegrationTests/Mandarina.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

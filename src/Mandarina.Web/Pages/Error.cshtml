@@ -1,0 +1,8 @@
+@page "/error"
+@model ErrorModel
+@{ ViewData["Title"] = Model.Missing ? "No encontramos esta página" : "Algo falló"; }
+<div class="card">
+    <h1>@ViewData["Title"]</h1>
+    <p>@(Model.Missing ? "El enlace puede estar mal escrito o el sitio todavía no se ha publicado." : Model.TooMany ? "Hiciste muchos intentos seguidos. Espera un minuto." : "Vuelve a intentarlo en un momento.")</p>
+    <a href="/">Ir al inicio</a>
+</div>

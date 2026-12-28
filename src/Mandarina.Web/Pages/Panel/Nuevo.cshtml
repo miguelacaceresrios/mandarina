@@ -1,0 +1,17 @@
+@page
+@model NuevoModel
+@{ ViewData["Title"] = "Crear sitio"; }
+<form method="post" class="card">
+    <h1>Crear sitio</h1>
+    <div asp-validation-summary="All" class="error" role="alert"></div>
+    <label class="field">Nombre del negocio <input asp-for="Name" maxlength="60" required autofocus></label>
+    <label class="field">Correo del dueño <input asp-for="OwnerEmail" type="email" required></label>
+    <fieldset>
+        <legend>Empezar con</legend>
+        @foreach (var (key, label) in StarterSites.Names)
+        {
+            <label><input type="radio" asp-for="Starter" value="@key"> @label</label>
+        }
+    </fieldset>
+    <button class="main">Crear</button>
+</form>

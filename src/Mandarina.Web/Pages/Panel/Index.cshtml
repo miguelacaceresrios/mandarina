@@ -1,0 +1,49 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Mis sitios"; }
+<div class="page">
+    <div class="page-top">
+        <h1>@(Model.IsAdmin ? "Sitios" : "Mis sitios")</h1>
+        @if (Model.IsAdmin) { <a class="main" href="/panel/nuevo">Crear sitio</a> }
+    </div>
+    @if (Model.Invitation is not null)
+    {
+        <div class="notice" role="status">
+            <p>Manda este enlace a <b>@Model.InvitedEmail</b>. Sirve una vez y vence en siete días.</p>
+            <input readonly value="@Model.Invitation" aria-label="Enlace de invitación">
+        </div>
+    }
+    @if (Model.Problem is not null) { <p class="error" role="alert">@Model.Problem</p> }
+    @if (Model.Sites.Count == 0) { <p>Todavía no hay ninguno.</p> }
+    <ul class="sites">
+        @foreach (var site in Model.Sites)
+        {
+            <li>
+                <h2>@site.Name</h2>
+                <p>
+                    @(site.Published ? "Publicado" : "Sin publicar")@(Model.IsAdmin ? $". Dueño: {site.OwnerEmail}{(site.OwnerActive ? "" : ", todavía no ha entrado")}" : "").
+                    @if (site.Hosts is not null) { <text>Dominio: @site.Hosts.</text> }
+                </p>
+                <div class="actions">
+                    <a class="main" href="/editar/@site.Slug">Editar</a>
+                    @if (site.Published) { <a href="/s/@site.Slug">Ver sitio</a> }
+                </div>
+                @if (Model.IsAdmin)
+                {
+                    <details>
+                        <summary>Dominio y acceso</summary>
+                        <form method="post" asp-page-handler="Dominio">
+                            <input type="hidden" name="slug" value="@site.Slug">
+                            <label class="field">Conectar un dominio <input name="host" placeholder="minegocio.com" required></label>
+                            <button>Conectar</button>
+                        </form>
+                        <form method="post" asp-page-handler="Invitar">
+                            <input type="hidden" name="slug" value="@site.Slug">
+                            <button>Nuevo enlace para que el dueño ponga su contraseña</button>
+                        </form>
+                    </details>
+                }
+            </li>
+        }
+    </ul>
+</div>

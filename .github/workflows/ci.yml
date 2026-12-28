@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet build Mandarina.slnx
+      - run: dotnet test tests/Mandarina.Core.Tests --no-build
+      # PostgreSQL corre en Testcontainers.
+      - run: dotnet test tests/Mandarina.IntegrationTests --no-build
+
+  editor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Claves de un solo uso para esta ejecución
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "ADMIN_EMAIL=admin@example.com"
+            echo "ADMIN_PASSWORD=$(openssl rand -hex 16)"
+          } | tee .env >> "$GITHUB_ENV"
+      - run: docker compose up --build --detach
+      - run: curl --retry 30 --retry-delay 2 --retry-all-errors --fail --silent http://localhost:8080/salud
+      - run: npm ci && npx playwright install --with-deps chromium && npm test
+        working-directory: e2e
+      - if: failure()
+        run: docker compose logs --no-color web | tail -60

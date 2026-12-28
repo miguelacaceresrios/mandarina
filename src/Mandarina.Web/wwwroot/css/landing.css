@@ -1,0 +1,11 @@
+.hero { display: grid; align-items: center; gap: 40px; padding: 56px max(20px, calc((100vw - 1120px) / 2)); overflow: hidden; background: #e4580a; color: #000; }
+.hero h1 { margin: 0; font: 750 clamp(40px, 5.2vw, 68px)/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.03em; text-wrap: balance; }
+.hero p { max-width: 40ch; margin: 20px 0 28px; font-size: 20px; }
+.hero a.main { padding: 12px 22px; border-color: #000; background: #000; color: #fff; }
+.hero img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.points { max-width: 1120px; margin: 0 auto; padding: 72px 20px 96px; }
+.points h2 { margin: 0 0 28px; font: 700 36px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; }
+.points dl { display: grid; gap: 28px 56px; margin: 0; }
+.points dt { font-size: 21px; font-weight: 700; }
+.points dd { max-width: 44ch; margin: 4px 0 0; color: #57524d; }
+@media (min-width: 900px) { .hero { grid-template-columns: 1fr 1.25fr; } .hero img { width: 118%; } .points dl { grid-template-columns: 1fr 1fr; } }

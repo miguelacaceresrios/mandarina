@@ -1,0 +1,143 @@
+@model SiteView
+@{
+    var site = Model.Content;
+    var links = site.Sections.Select((part, index) => (part, index))
+        .Where(x => x.part is not CoverSection && !x.part.Hidden && x.part.Title.Length is > 0 and <= 24).Take(5).ToList();
+}
+<div class="site paper-@site.Style.Paper type-@site.Style.Type" data-colors="@(Model.Editing ? Model.ColorsJson : null)">
+    <header class="site-top">
+        <p class="site-name" @Model.Edit("/name", "Nombre del negocio")>@site.Name</p>
+        @if (links.Count > 1)
+        {
+            <nav aria-label="Secciones">
+                @foreach (var (part, index) in links)
+                {
+                    <a href="#@SiteView.Anchor(index)">@part.Title</a>
+                }
+            </nav>
+        }
+    </header>
+
+    @for (var i = 0; i < site.Sections.Count; i++)
+    {
+        var part = site.Sections[i];
+        var path = $"/sections/{i}";
+        if (part.Hidden && !Model.Editing) { continue; }
+
+        <section class="block" id="@SiteView.Anchor(i)" data-kind="@part.GetType().Name.Replace("Section", "").ToLowerInvariant()" data-hidden="@(part.Hidden ? "si" : "no")">
+            @switch (part)
+            {
+                case CoverSection cover:
+                    <div class="cover-words">
+                        <h1 @Model.Edit(path + "/title", "Título")>@cover.Title</h1>
+                        @if (Model.Shows(cover.Text)) { <p @Model.Edit(path + "/text", "Una frase", true)>@cover.Text</p> }
+                        @if (Model.Editing) { <span class="site-button" @Model.Edit(path + "/button", "Texto del botón")>@cover.Button</span> }
+                        else if (cover.Button.Length > 0) { <a class="site-button" href="@Model.ButtonTarget">@cover.Button</a> }
+                    </div>
+                    <partial name="_Photo" model="@((cover.Photo, path + "/photo", Model, true))" />
+                    break;
+
+                case TextSection text:
+                    <div class="words">
+                        @if (Model.Shows(text.Title)) { <h2 @Model.Edit(path + "/title", "Título")>@text.Title</h2> }
+                        @if (Model.Shows(text.Body)) { <p class="body" @Model.Edit(path + "/body", "Texto", true)>@text.Body</p> }
+                    </div>
+                    <partial name="_Photo" model="@((text.Photo, path + "/photo", Model, false))" />
+                    break;
+
+                case ListSection list:
+                    @if (Model.Shows(list.Title)) { <h2 @Model.Edit(path + "/title", "Título")>@list.Title</h2> }
+                    <ul class="items">
+                        @for (var n = 0; n < list.Items.Count; n++)
+                        {
+                            var item = list.Items[n];
+                            var at = $"{path}/items/{n}";
+                            <li>
+                                <h3 @Model.Edit(at + "/name", "Nombre")>@item.Name</h3>
+                                @if (Model.Shows(item.Price)) { <p class="price" @Model.Edit(at + "/price", "Precio")>@item.Price</p> }
+                                @if (Model.Shows(item.Detail)) { <p class="detail" @Model.Edit(at + "/detail", "Detalle", true)>@item.Detail</p> }
+                                @if (Model.Editing)
+                                {
+                                    <div class="tools">
+                                        <button type="button" data-do="up" data-path="@at" disabled="@(n == 0)">Subir</button>
+                                        <button type="button" data-do="remove" data-path="@at">Quitar</button>
+                                    </div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    @if (Model.Editing) { <button type="button" class="add" data-do="add-item" data-path="@(path + "/items")">Agregar renglón</button> }
+                    @if (Model.Shows(list.Note)) { <p class="note" @Model.Edit(path + "/note", "Nota al final", true)>@list.Note</p> }
+                    break;
+
+                case GallerySection gallery:
+                    @if (Model.Shows(gallery.Title)) { <h2 @Model.Edit(path + "/title", "Título")>@gallery.Title</h2> }
+                    <div class="photos">
+                        @for (var n = 0; n < gallery.Photos.Count; n++)
+                        {
+                            <partial name="_Photo" model="@((gallery.Photos[n], $"{path}/photos/{n}", Model, false))" />
+                        }
+                    </div>
+                    @if (Model.Editing) { <button type="button" class="add" data-do="add-photo" data-path="@(path + "/photos")">Agregar fotos</button> }
+                    break;
+
+                case HoursSection hours:
+                    @if (Model.Shows(hours.Title)) { <h2 @Model.Edit(path + "/title", "Título")>@hours.Title</h2> }
+                    @if (Model.Editing)
+                    {
+                        <div class="week">
+                            @for (var day = 0; day < hours.Days.Count; day++)
+                            {
+                                var at = $"{path}/days/{day}";
+                                var name = SiteView.DayNames[day];
+                                <fieldset>
+                                    <legend>@name</legend>
+                                    <label><input type="checkbox" data-open="@at" checked="@(!hours.Days[day].Closed)"> Abre</label>
+                                    @if (!hours.Days[day].Closed)
+                                    {
+                                        <input type="time" data-time="@(at + "/opens")" value="@hours.Days[day].Opens" aria-label="@name, abre a las">
+                                        <input type="time" data-time="@(at + "/closes")" value="@hours.Days[day].Closes" aria-label="@name, cierra a las">
+                                    }
+                                </fieldset>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <dl class="hours">
+                            @foreach (var (days, time) in SiteView.Group(hours.Days))
+                            {
+                                <div><dt>@days</dt><dd>@time</dd></div>
+                            }
+                        </dl>
+                    }
+                    break;
+
+                case ContactSection contact:
+                    <div class="words">
+                        @if (Model.Shows(contact.Title)) { <h2 @Model.Edit(path + "/title", "Título")>@contact.Title</h2> }
+                        @if (Model.Shows(contact.Text)) { <p class="body" @Model.Edit(path + "/text", "Una frase (opcional)", true)>@contact.Text</p> }
+                        @if (!Model.Editing && SiteRules.WhatsAppNumber(contact.WhatsApp) is { } number)
+                        {
+                            <a class="site-button" href="@SiteView.WhatsAppLink(number)">Escribir por WhatsApp</a>
+                        }
+                    </div>
+                    <dl class="facts">
+                        @if (Model.Shows(contact.WhatsApp)) { <div><dt>WhatsApp</dt><dd @Model.Edit(path + "/whatsApp", "Tu número")>@contact.WhatsApp</dd></div> }
+                        @if (Model.Shows(contact.Address)) { <div><dt>Dirección</dt><dd @Model.Edit(path + "/address", "Dónde quedas")>@contact.Address</dd></div> }
+                        @if (Model.Editing)
+                        {
+                            <div><dt>Correo</dt><dd @Model.Edit(path + "/email", "Tu correo")>@contact.Email</dd></div>
+                            <div><dt>Instagram</dt><dd @Model.Edit(path + "/instagram", "Tu usuario, sin @")>@contact.Instagram</dd></div>
+                        }
+                        else
+                        {
+                            @if (contact.Email.Length > 0) { <div><dt>Correo</dt><dd><a href="mailto:@contact.Email">@contact.Email</a></dd></div> }
+                            @if (contact.Instagram.Length > 0) { <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/@contact.Instagram">@@@contact.Instagram</a></dd></div> }
+                        }
+                    </dl>
+                    break;
+            }
+        </section>
+    }
+</div>

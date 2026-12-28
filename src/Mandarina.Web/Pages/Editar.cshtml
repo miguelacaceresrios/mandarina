@@ -1,0 +1,68 @@
+@page "/editar/{slug}"
+@model EditarModel
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{ Layout = null; }
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Editar @Model.Draft.Content.Name</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/css/fonts.css">
+    <link rel="stylesheet" href="~/css/site.css">
+    <link rel="stylesheet" href="~/css/app.css">
+    <link rel="stylesheet" href="~/css/editor.css">
+    <script src="~/js/editor.js" type="module"></script>
+</head>
+<body class="editor" data-slug="@Model.Slug" data-version="@Model.Draft.Version" data-antiforgery="@Antiforgery.GetAndStoreTokens(HttpContext).RequestToken">
+    <header class="bar">
+        <a class="brand" href="/panel"><img src="~/favicon.svg" alt="Mis sitios" width="28" height="28"></a>
+        <button type="button" id="toggle" class="narrow" aria-expanded="false" aria-controls="panel">Opciones</button>
+        <p id="state" role="status">Guardado</p>
+        <button type="button" id="undo" disabled>Deshacer</button>
+        <button type="button" id="phone" class="wide" aria-pressed="false">Ver como celular</button>
+        <a id="view" href="/s/@Model.Slug" target="_blank" hidden="@(Model.Draft.PublishedNumber is null)">Ver sitio</a>
+        <button type="button" id="publish" class="main">Publicar</button>
+    </header>
+
+    <aside id="panel" aria-label="Opciones del sitio">
+        <h2>Secciones</h2>
+        <ol id="sections"></ol>
+        <div class="field"><label for="add">Agregar una sección</label>
+            <select id="add">
+                <option value="">Elige cuál</option>
+                <option value="cover">Portada</option>
+                <option value="text">Texto</option>
+                <option value="list">Lista con precios</option>
+                <option value="gallery">Fotos</option>
+                <option value="hours">Horario</option>
+                <option value="contact">Contacto</option>
+            </select>
+        </div>
+
+        <h2>Estilo</h2>
+        <label class="field color">Color <input type="color" id="accent"></label>
+        <fieldset id="paper">
+            <legend>Fondo</legend>
+            <label><input type="radio" name="paper" value="claro"> Blanco</label>
+            <label><input type="radio" name="paper" value="tinte"> Con un toque del color</label>
+            <label><input type="radio" name="paper" value="noche"> Oscuro</label>
+        </fieldset>
+        <fieldset id="type">
+            <legend>Letra</legend>
+            <label class="type-cercana"><input type="radio" name="type" value="cercana"> Cercana</label>
+            <label class="type-clasica"><input type="radio" name="type" value="clasica"> Clásica</label>
+            <label class="type-directa"><input type="radio" name="type" value="directa"> Directa</label>
+        </fieldset>
+
+        <h2>Publicaciones</h2>
+        <ul id="releases"></ul>
+    </aside>
+
+    <main id="stage"><partial name="_Site" model="new SiteView(Model.Draft.Content, true)" /></main>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <script type="application/json" id="content">@Html.Raw(Model.ContentJson)</script>
+</body>
+</html>

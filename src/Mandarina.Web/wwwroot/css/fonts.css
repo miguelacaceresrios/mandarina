@@ -1,0 +1,6 @@
+/* Todas con licencia OFL (fonts/OFL-*.txt). Se sirven desde aquí: nadie más se entera de quién visita un sitio. */
+@font-face { font-family: Figtree; src: url(../fonts/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url(../fonts/bricolage-grotesque.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Young Serif"; src: url(../fonts/young-serif.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url(../fonts/source-sans-3.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Big Shoulders"; src: url(../fonts/big-shoulders.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }

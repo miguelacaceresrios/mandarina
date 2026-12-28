@@ -3,7 +3,7 @@
 .hero p { max-width: 40ch; margin: 20px 0 28px; font-size: 20px; }
 .hero a.main { padding: 12px 22px; border-color: #000; background: #000; color: #fff; }
 .hero img { display: block; width: 100%; height: auto; border-radius: 8px; }
-.points { max-width: 1120px; margin: 0 auto; padding: 72px 20px 96px; }
+.points { max-width: 1160px; margin: 0 auto; padding: 72px 20px 96px; }
 .points h2 { margin: 0 0 28px; font: 700 36px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; }
 .points dl { display: grid; gap: 28px 56px; margin: 0; }
 .points dt { font-size: 21px; font-weight: 700; }
